@@ -1,0 +1,11 @@
+{
+  "grammars": [{"name": "eml", "scope": "text.eml", "file-types": ["eml"]}],
+  "metadata": {
+    "version": "1.0.0",
+    "license": "MIT",
+    "description": "Parses email headers and MIME parts with Tree-sitter.",
+    "authors": [{"name":"lumine-code"}],
+    "links":{"repository":"https://github.com/lumine-code/tree-sitter-eml"}
+  },
+  "bindings": {}
+}

@@ -1,0 +1,104 @@
+==================
+Nested parts and folded headers
+==================
+From: Ava <ava@example.org>
+Subject: Test
+ reply
+Content-Type: multipart/mixed;
+ boundary="a"
+
+Preamble
+--a
+Content-Type: multipart/alternative; boundary=b
+
+--b
+Content-Type: text/plain
+
+A message
+> quoted
+--b
+Content-Type: text/html
+Content-Transfer-Encoding: quoted-printable
+
+<p>message</p>
+--b--
+--a
+Content-Transfer-Encoding: base64
+
+AQID
+BAUG
+--a--
+
+---
+
+(message
+  (headers
+    (header
+      (field)
+      (value))
+    (header
+      (field)
+      (value))
+    (header
+      (field)
+      (media_type)))
+  (body
+    (text))
+  (multipart
+    (part
+      (first_boundary)
+      (headers
+        (header
+          (field)
+          (media_type)))
+      (multipart
+        (part
+          (first_boundary)
+          (headers
+            (header
+              (field)
+              (media_type)))
+          (body
+            (text)
+            (quote)))
+        (part
+          (boundary)
+          (headers
+            (header
+              (field)
+              (media_type))
+            (header
+              (field)
+              (encoding)))
+          (body
+            (quoted_printable)))
+        (closing_boundary)))
+    (part
+      (boundary)
+      (headers
+        (header
+          (field)
+          (encoding)))
+      (body
+        (base64)))
+    (closing_boundary)))
+
+==================
+Plain message
+==================
+Subject: Example
+
+-- ordinary text
+> old
+new
+---
+
+(message
+  (headers
+    (header
+      (field)
+      (value)))
+  (body
+    (text)
+    (quote)
+    (text)))

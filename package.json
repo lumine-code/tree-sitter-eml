@@ -1,0 +1,36 @@
+{
+  "name": "@lumine-code/tree-sitter-eml",
+  "author": "lumine-code",
+  "version": "1.0.0",
+  "description": "Parses email headers and MIME parts with Tree-sitter.",
+  "keywords": [
+    "eml",
+    "mime",
+    "email",
+    "tree-sitter"
+  ],
+  "repository": "https://github.com/lumine-code/tree-sitter-eml",
+  "bugs": {
+    "url": "https://github.com/lumine-code/tree-sitter-eml/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "src/scanner.c",
+    "grammar.js",
+    "tree-sitter.json",
+    "LICENSE"
+  ],
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "npm run generate && tree-sitter test"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "0.27.3"
+  },
+  "allowScripts": {
+    "tree-sitter-cli@0.27.3": true
+  }
+}
