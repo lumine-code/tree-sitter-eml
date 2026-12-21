@@ -55,7 +55,8 @@ static void media_type(State *s, const char *value) {
     p = trim(p + 1);
     bool quoted = *p == '"';
     if (quoted) ++p;
-    size_t n = strcspn(p, quoted ? "\"" : " \t;");
+    size_t n = 0;
+    while (p[n] && (quoted ? p[n] != '"' : !space(p[n]) && p[n] != ';')) ++n;
     if (n && n <= 70 && (!quoted || p[n] == '"')) {
       char *delimiter = s->delimiters[s->depth++];
       memcpy(delimiter, p, n);
