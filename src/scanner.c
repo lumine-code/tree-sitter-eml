@@ -1,10 +1,10 @@
 #include "tree_sitter/parser.h"
-#include <ctype.h>
+#include <wctype.h>
 #include <stdlib.h>
 #include <string.h>
 static bool starts_with(const char *text, const char *prefix) {
   while (*prefix) {
-    if (tolower((unsigned char)*text++) != *prefix++) return false;
+    if (towlower((unsigned char)*text++) != (unsigned char)*prefix++) return false;
   }
   return true;
 }
@@ -45,7 +45,9 @@ static const char *trim(const char *p) {
 static void media_type(State *s, const char *value) {
   if (s->depth >= 14 || !starts_with(value, "multipart/")) return;
   const char *p = value;
-  while ((p = strchr(p, ';'))) {
+  while (*p) {
+    while (*p && *p != ';') ++p;
+    if (!*p) break;
     p = trim(p + 1);
     if (!starts_with(p, "boundary")) continue;
     p = trim(p + 8);
