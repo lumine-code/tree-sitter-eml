@@ -35,13 +35,20 @@ BAUG
   (headers
     (header
       (field)
-      (value))
+      (address_list
+        (display_name)
+        (email_address)))
     (header
       (field)
       (value))
     (header
       (field)
-      (media_type)))
+      (type_separator)
+      (media_type
+        (mime_type)
+        (parameter
+          (parameter_name)
+          (parameter_value)))))
   (body
     (text))
   (multipart
@@ -50,14 +57,21 @@ BAUG
       (headers
         (header
           (field)
-          (media_type)))
+          (type_separator)
+          (media_type
+            (mime_type)
+            (parameter
+              (parameter_name)
+              (parameter_value)))))
       (multipart
         (part
           (first_boundary)
           (headers
             (header
               (field)
-              (media_type)))
+              (type_separator)
+              (media_type
+                (mime_type))))
           (body
             (text)
             (quote)))
@@ -66,10 +80,14 @@ BAUG
           (headers
             (header
               (field)
-              (media_type))
+              (type_separator)
+              (media_type
+                (mime_type)))
             (header
               (field)
-              (encoding)))
+              (encoding_separator)
+              (encoding
+                (transfer_encoding))))
           (body
             (quoted_printable)))
         (closing_boundary)))
@@ -78,7 +96,9 @@ BAUG
       (headers
         (header
           (field)
-          (encoding)))
+          (encoding_separator)
+          (encoding
+            (transfer_encoding))))
       (body
         (base64)))
     (closing_boundary)))
@@ -102,3 +122,86 @@ new
     (text)
     (quote)
     (text)))
+
+==================
+Folded route, authentication, encoded names and an extended filename
+==================
+Received: from sender.example.org ([192.0.2.1])
+ by mx.example.org with ESMTPS; Fri, 18 Dec 2026 12:34:56 +0100
+Authentication-Results: mx.example.org; dkim=pass; spf=fail
+From: =?UTF-8?Q?Ren=C3=A9?= <rene@example.org>
+Content-Disposition: attachment;
+ filename*0*=utf-8''plan-%C5%82; filename*1*=.json
+Content-Type: application/problem+json
+
+{"example": true}
+---
+
+(message
+  (headers
+    (header
+      (field)
+      (route
+        (route_keyword)
+        (host)
+        (ipv4)
+        (route_keyword)
+        (host)
+        (route_keyword)
+        (date)
+        (time)
+        (timezone)))
+    (header
+      (field)
+      (authentication
+        (auth_result)
+        (auth_result)))
+    (header
+      (field)
+      (address_list
+        (encoded_word)
+        (email_address)))
+    (header
+      (field)
+      (disposition
+        (disposition_type)
+        (parameter
+          (parameter_name)
+          (parameter_value))
+        (parameter
+          (parameter_name)
+          (parameter_value))))
+    (header
+      (field)
+      (type_separator)
+      (media_type
+        (mime_type))))
+  (body
+    (json)))
+
+==================
+Encoding overrides HTML even when declared first
+==================
+Content-Transfer-Encoding: base64
+Content-Type: text/html; charset="utf-8"
+
+PGgxPmhpPC9oMT4=
+---
+
+(message
+  (headers
+    (header
+      (field)
+      (encoding_separator)
+      (encoding
+        (transfer_encoding)))
+    (header
+      (field)
+      (type_separator)
+      (media_type
+        (mime_type)
+        (parameter
+          (parameter_name)
+          (parameter_value)))))
+  (body
+    (base64)))

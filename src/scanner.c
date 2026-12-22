@@ -9,7 +9,8 @@ static bool starts_with(const char *text, const char *prefix) {
   return true;
 }
 
-enum Token { MEDIA_TYPE, ENCODING, FIRST, BOUNDARY, CLOSE, TEXT, QUOTE, BASE64, QP, RECOVERY };
+enum Token { MEDIA_TYPE, ENCODING, FIRST, BOUNDARY, CLOSE, TEXT, QUOTE, BASE64, QP,
+             HTML, XML, JSON, DIFF, EMBEDDED, STATUS, RECOVERY };
 
 // MIME boundaries are at most 70 bytes. Keep the stack in the incremental
 // parser state so edits to a header invalidate the corresponding body.
@@ -43,6 +44,24 @@ static const char *trim(const char *p) {
 }
 
 static void media_type(State *s, const char *value) {
+  // An encoded payload never becomes an injection, regardless of field order.
+  if (s->body != BASE64 && s->body != QP) {
+    char mime[128];
+    size_t n = 0;
+    while (value[n] && value[n] != ';' && !space(value[n]) && n < sizeof(mime)-1) {
+      mime[n] = (char)towlower((unsigned char)value[n]);
+      ++n;
+    }
+    mime[n] = 0;
+    if (!strcmp(mime,"text/html")) s->body = HTML;
+    else if (!strcmp(mime,"text/xml") || !strcmp(mime,"application/xml") ||
+             (n >= 4 && !strcmp(mime+n-4,"+xml"))) s->body = XML;
+    else if (!strcmp(mime,"application/json") || (n >= 5 && !strcmp(mime+n-5,"+json"))) s->body = JSON;
+    else if (!strcmp(mime,"text/x-diff") || !strcmp(mime,"text/x-patch") ||
+             !strcmp(mime,"application/x-patch")) s->body = DIFF;
+    else if (!strcmp(mime,"message/rfc822")) s->body = EMBEDDED;
+    else if (!strcmp(mime,"message/delivery-status")) s->body = STATUS;
+  }
   if (s->depth >= 14 || !starts_with(value, "multipart/")) return;
   const char *p = value;
   while (*p) {
@@ -67,9 +86,12 @@ static void media_type(State *s, const char *value) {
   }
 }
 
-// Consume one folded MIME field, retaining only a bounded prefix for flags.
+// Only consume the colon. The lookahead updates the serialized body state
+// while the grammar parses the same field into addressable parameter nodes.
 static bool header(State *s, TSLexer *l, enum Token token) {
-  if (l->eof(l)) return false;
+  if (l->lookahead != ':') return false;
+  next(l);
+  l->mark_end(l);
   char value[4096];
   unsigned n = 0;
   do {
